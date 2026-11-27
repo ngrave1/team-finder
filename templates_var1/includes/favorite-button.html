@@ -1,0 +1,7 @@
+<button type="button"
+        class="project-fav-icon {% if request.user in project.interested_users.all %}favorite{% else %}not-favorite{% endif %}"
+        data-project-id="{{ project.id }}"
+        aria-pressed="{% if request.user in project.interested_users.all %}true{% else %}false{% endif %}"
+        aria-label="Добавить или удалить из избранного">
+    {% include 'includes/svg/heart.html' %}
+</button>

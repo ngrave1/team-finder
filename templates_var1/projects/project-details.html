@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ project.title }}{% endblock %}
+{% block title %}{{ project.name }}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/project_details.css' %}">
 {% endblock %}
 
-{% with page_id="project" %}
+{% block page_id %}project{% endblock %}
 {% block content %}
 <div class="project-container">
     <div class="project-card">
@@ -50,6 +50,9 @@
                 {% endif %}
         </div>
         <div class="project-actions">
+            {% if request.user.is_authenticated %}
+                {% include 'includes/favorite-button.html' %}
+            {% endif %}
             <a href="#"
                class="black-button black-button-share share-button"
                data-url="/projects/{{ project.id }}">
@@ -67,6 +70,7 @@
                 {% endif %}
             {% else %}
                 {% if user.is_authenticated %}
+                    {% if project.status == "open" or request.user in project.participants.all %}
                     <button id="participate-btn" class="black-button"
                             data-project="{{ project.id }}"
                             data-user-id="{{ request.user.id }}"
@@ -79,6 +83,7 @@
                             Участвовать
                         {% endif %}
                     </button>
+                    {% endif %}
                 {% endif %}
             {% endif %}
         </div>
@@ -111,4 +116,3 @@
     </div>
 </div>
 {% endblock %}
-{% endwith %}

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{% static 'css/skills.css' %}">
 {% endblock %}
 
-{% with page_id="profile" %}
+{% block page_id %}profile{% endblock %}
 {% block content %}
 <div class="profile-container">
     <div class="profile-header">
@@ -105,4 +105,3 @@
     </div>
 </div>
 {% endblock %}
-{% endwith %}

@@ -1,0 +1,11 @@
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Страницы">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if active_filter %}&amp;filter={{ active_filter|urlencode }}{% endif %}">Назад</a>
+    {% endif %}
+    <span aria-current="page">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if active_filter %}&amp;filter={{ active_filter|urlencode }}{% endif %}">Далее</a>
+    {% endif %}
+</nav>
+{% endif %}
