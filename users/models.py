@@ -31,7 +31,7 @@ AVATAR_BACKGROUND_COLORS = [
 ]
 
 
-def user_avatar_upload_path():
+def user_avatar_upload_path(instance, filename):
     return f"avatars/{uuid.uuid4()}.png"
 
 
@@ -48,16 +48,16 @@ class UserManager(BaseUserManager):
         return user
 
     def create_user(self, email, password=None, **other):
-        other.setdefault("is_admin", False)
+        other.setdefault("is_staff", False)
         other.setdefault("is_superuser", False)
         return self.create_user_main(email, password, **other)
 
     def create_superuser(self, email, password=None, **other):
-        other.setdefault("is_admin", True)
+        other.setdefault("is_staff", True)
         other.setdefault("is_superuser", True)
 
-        if other.get("is_admin") is not True:
-            raise ValueError("У суперпользователя должен быть is_admin=True")
+        if other.get("is_staff") is not True:
+            raise ValueError("У суперпользователя должен быть is_staff=True")
         if other.get("is_superuser") is not True:
             raise ValueError("У суперпользователя должен быть is_superuser=True")
 
@@ -80,7 +80,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     github_url = models.URLField("GitHub", blank=True, validators=[validate_github_url])
     about = models.CharField("О себе", max_length=256, blank=True)
     is_active = models.BooleanField("Активен", default=True)
-    is_admin = models.BooleanField("Администратор", default=False)
+    is_staff = models.BooleanField("Администратор", default=False)
     favorites = models.ManyToManyField(
         "projects.Project",
         related_name="interested_users",
@@ -97,6 +97,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ["id"]
+        constraints = [models.UniqueConstraint(Lower("email"), name="users_email_ci_unique")]
 
     def __str__(self):
         return f"{self.name} {self.surname} {self.email}"
@@ -111,6 +112,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         self.phone = transform_phone(self.phone) if self.phone else None
         if not self.avatar:
             self.avatar = self._generate_avatar()
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"avatar"}
         super().save(*args, **kwargs)
 
     def _generate_avatar(self):

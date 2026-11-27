@@ -9,7 +9,7 @@ class Command(BaseCommand):
     help = "Создать демонстрационные аккаунты и проекты без изменения существующих паролей."
 
     @transaction.atomic
-    def handle(self):
+    def handle(self, *args, **options):
         accounts = [
             ("maria@yandex.ru", "Мария", "Иванова", "Разрабатываю веб-приложения на Django."),
             ("ivan@example.com", "Иван", "Петров", "Интересуюсь интерфейсами и доступностью."),

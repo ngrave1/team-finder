@@ -13,7 +13,7 @@ class RegisterForm(forms.ModelForm):
         model = User
         fields = ("name", "surname", "email", "password")
 
-    def check_email(self):
+    def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Этот email уже зарегистрирован")
@@ -74,10 +74,7 @@ class EditProfileForm(forms.ModelForm):
 
     def clean_phone(self):
         phone = transform_phone(self.cleaned_data["phone"])
-        if phone[0] == "+":
-            alternatives = [phone, "8" + phone[2:]] 
-        else:
-            [phone]
+        alternatives = [phone, "8" + phone[2:]] if phone.startswith("+7") else [phone]
         if User.objects.filter(phone__in=alternatives).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("Этот номер телефона уже используется.")
         return phone
