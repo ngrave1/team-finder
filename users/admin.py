@@ -28,13 +28,20 @@ class UserAdmin(BaseUserAdmin):
     list_display = ["email", "name", "surname", "is_staff", "is_active"]
     list_filter = ["is_staff", "is_active"]
     search_fields = ["email", "name", "surname", "phone"]
-    filter_horizontal = ("groups", "user_permissions")
+    filter_horizontal = ("groups", "user_permissions", "favorites")
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Личная информация", {"fields": ("name", "surname", "avatar", "phone", "github_url", "about")}),
-        ("Права доступа", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        (
+            "Личная информация",
+            {"fields": ("name", "surname", "avatar", "phone", "github_url", "about")},
+        ),
+        (
+            "Права доступа",
+            {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
+        ),
         ("Важные даты", {"fields": ("last_login",)}),
+        ("Избранное", {"fields": ("favorites",)}),
     )
     add_fieldsets = (
         (
